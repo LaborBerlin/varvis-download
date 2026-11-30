@@ -26,7 +26,7 @@ function buildParser(argv) {
     })
     .option('username', {
       alias: 'u',
-      describe: 'Varvis API username',
+      describe: 'Varvis API username (dedicated API user)',
       type: 'string',
     })
     .option('password', {

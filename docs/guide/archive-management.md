@@ -29,6 +29,19 @@ Available files:
   - sample_001.vcf.gz.tbi (2.1 MB)
 ```
 
+### Restore Endpoint
+
+The tool requests a restore through the varvis web endpoint
+`POST /archive/analysis/restore`, which is not part of the documented `/api/`
+interface. It works with a dedicated API user (checked on varvis 2.11.3).
+Restoring increases storage costs and can take up to 12 hours.
+
+varvis 2.12.0 adds documented endpoints for the same task:
+`GET /api/archive/analysis/{analysisId}/status` and
+`PUT /api/archive/analysis/{analysisId}/restore`. The tool does not use them
+yet because their request and response formats are not published; it keeps the
+endpoint above until they are.
+
 ## Archive Restoration Modes
 
 ### Ask Mode (Default)

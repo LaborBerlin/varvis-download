@@ -153,7 +153,7 @@ setting comes from a CLI flag or the configuration file; there are no
 
 | Variable          | Configuration Key | Description             |
 | ----------------- | ----------------- | ----------------------- |
-| `VARVIS_USER`     | `username`        | API username            |
+| `VARVIS_USER`     | `username`        | API user's username     |
 | `VARVIS_PASSWORD` | `password`        | API password            |
 | `VARVIS_TARGET`   | `target`          | Default target instance |
 

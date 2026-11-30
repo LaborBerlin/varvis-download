@@ -96,7 +96,7 @@ Never commit `.env` files containing credentials to version control. Add `.env` 
 
 | Parameter                 | Type    | Default                     | Description                |
 | ------------------------- | ------- | --------------------------- | -------------------------- |
-| `username`                | string  | -                           | Varvis API username        |
+| `username`                | string  | -                           | Dedicated API user         |
 | `password`                | string  | -                           | Varvis API password        |
 | `target`                  | string  | -                           | API target instance        |
 | `analysisIds`             | array   | []                          | Analysis IDs to download   |
