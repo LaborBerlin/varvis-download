@@ -18,7 +18,7 @@ Handles authentication with the Varvis API.
   - Logs in to the Varvis API and retrieves the CSRF token.
   - Parameters:
     - `user`: Object containing the username and password.
-      - `username`: The Varvis API username.
+      - `username`: Varvis API username; must be a dedicated API user (see Authentication guide).
       - `password`: The Varvis API password.
     - `target`: The Varvis API target.
   - Returns: `Promise<Object>`

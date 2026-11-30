@@ -14,7 +14,7 @@ By default, the tool looks for a configuration file named `.config.json` in the 
 
 | Property          | Type      | Required | Default                     | Description                                                                    |
 | ----------------- | --------- | -------- | --------------------------- | ------------------------------------------------------------------------------ |
-| `username`        | `string`  | No       | -                           | Varvis API username                                                            |
+| `username`        | `string`  | No       | -                           | Varvis API username; must be a dedicated API user (see Authentication guide)   |
 | `password`        | `string`  | No       | -                           | Varvis API password                                                            |
 | `target`          | `string`  | No       | -                           | Target for the Varvis API (instance short name, e.g. `laborberlin`)            |
 | `destination`     | `string`  | No       | `.`                         | Destination folder for downloaded files                                        |

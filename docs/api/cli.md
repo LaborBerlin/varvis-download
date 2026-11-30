@@ -13,7 +13,7 @@ varvis-download [options]
 | Option                           | Type      | Default                     | Description                                                                                                         |
 | -------------------------------- | --------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `--config, c`                    | `string`  | `.config.json`              | Path to the configuration file                                                                                      |
-| `--username, u`                  | `string`  | -                           | Varvis API username                                                                                                 |
+| `--username, u`                  | `string`  | -                           | Varvis API username; must be a dedicated API user (see Authentication guide)                                        |
 | `--password, p`                  | `string`  | -                           | Varvis API password                                                                                                 |
 | `--password-stdin`               | `boolean` | `false`                     | Read the password from the first line of stdin (recommended for automation; mirrors `docker login`).                |
 | `--target, t`                    | `string`  | -                           | Target for the Varvis API (instance short name, e.g. `laborberlin`)                                                 |
