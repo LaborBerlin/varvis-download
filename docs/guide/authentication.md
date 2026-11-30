@@ -19,11 +19,13 @@ accounts with _Api User_ set to _Yes_ in the varvis user management. Personal
 accounts are refused. Ask your varvis administrator for an API user and use its
 credentials wherever this guide mentions a username and password
 (`--username`/`-u`, `VARVIS_USER`, or the `username` config key, plus the
-matching password).
+matching password). A refused personal account may show up as a failed login
+or as an HTTP error on the first `/api/` request.
 
 API users already work on earlier varvis versions, so you can switch before
-upgrading. Every endpoint this tool calls was checked with a dedicated API user
-on varvis 2.11.3:
+upgrading. The endpoints this tool calls, checked with a dedicated API user on
+varvis 2.11.3 (the restore route was only confirmed as reachable; no restore was
+triggered):
 
 | Endpoint                                         | Kind                         | Used for                          |
 | ------------------------------------------------ | ---------------------------- | --------------------------------- |
