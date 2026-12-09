@@ -184,7 +184,7 @@ describe('CLI config merge', () => {
         config: {},
         env: {},
       }),
-    ).toThrow('Missing required argument --target');
+    ).toThrow('Missing required argument --target or --apiUrl');
   });
 
   test('throws ConfigurationError when target contains URL metacharacters or fragments', () => {

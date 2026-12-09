@@ -10,6 +10,8 @@ Options:
                                         first line of stdin
                                                       [boolean] [default: false]
   -t, --target                          Target for the Varvis API       [string]
+      --apiUrl                          Varvis API base URL (mutually exclusive
+                                        with --target)                  [string]
   -a, --analysisIds                     Analysis IDs to download files for
                                         (comma-separated)                [array]
   -s, --sampleIds                       Sample IDs to filter analyses

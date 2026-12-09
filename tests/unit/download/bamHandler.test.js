@@ -76,7 +76,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: false,
         },
         regions: ['chr1:1-100'],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
         tempBedPath: '/tmp/regions.bed',
       },
       deps,
@@ -99,7 +99,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: false,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -126,7 +126,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: true,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -165,7 +165,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: true,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -187,7 +187,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: false,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -207,7 +207,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: false,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -229,7 +229,7 @@ describe('download/bamHandler.handleBamFile', () => {
             unmapped: false,
           },
           regions: [],
-          target: 'demo',
+          apiUrl: 'https://demo.varvis.com',
         },
         deps,
       ),
@@ -251,7 +251,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: false,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -277,7 +277,7 @@ describe('download/bamHandler.handleBamFile', () => {
           unmapped: false,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );

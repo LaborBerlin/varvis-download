@@ -17,6 +17,7 @@ varvis-download [options]
 | `--password, p`                  | `string`  | -                           | Varvis API password                                                                                                 |
 | `--password-stdin`               | `boolean` | `false`                     | Read the password from the first line of stdin (recommended for automation; mirrors `docker login`).                |
 | `--target, t`                    | `string`  | -                           | Target for the Varvis API (instance short name, e.g. `laborberlin`)                                                 |
+| `--apiUrl`                       | `string`  | -                           | Explicit API base URL; mutually exclusive with `--target`                                                           |
 | `--analysisIds, a`               | `array`   | -                           | Analysis IDs to download files for (comma-separated)                                                                |
 | `--sampleIds, s`                 | `array`   | -                           | Sample IDs to filter analyses (comma-separated)                                                                     |
 | `--limsIds, l`                   | `array`   | -                           | LIMS IDs to filter analyses (comma-separated)                                                                       |

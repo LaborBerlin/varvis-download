@@ -2,6 +2,7 @@
 
 # Default target
 .DEFAULT_GOAL := help
+export NODE_OPTIONS := --use-system-ca
 
 # Colors for terminal output
 BLUE := \033[36m

@@ -10,13 +10,17 @@ const cliPath = path.resolve(__dirname, '../../../varvis-download.cjs');
  */
 function runCli(args) {
   return new Promise((resolve) => {
-    exec(`node ${cliPath} ${args}`, (error, stdout, stderr) => {
-      resolve({
-        code: error ? error.code : 0,
-        stdout,
-        stderr,
-      });
-    });
+    exec(
+      `node ${cliPath} ${args}`,
+      { env: process.env },
+      (error, stdout, stderr) => {
+        resolve({
+          code: error ? error.code : 0,
+          stdout,
+          stderr,
+        });
+      },
+    );
   });
 }
 

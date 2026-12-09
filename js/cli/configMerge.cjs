@@ -1,3 +1,5 @@
+const { resolveVarvisUrl } = require('../varvisUrl.cjs');
+
 const path = require('node:path');
 
 const {
@@ -29,6 +31,7 @@ const { ConfigurationError } = require('../errors.cjs');
  *   resumeArchivedDownloads?: boolean,
  *   sampleIds?: (string|number)[],
  *   target?: string|string[]|null,
+ *   apiUrl?: string|string[]|null,
  *   unmapped?: boolean,
  *   urlFile?: string|string[]|null,
  *   username?: string|string[]|null,
@@ -42,8 +45,6 @@ const { ConfigurationError } = require('../errors.cjs');
  * @property {MergeSource}       [config] - Loaded configuration file values.
  * @property {NodeJS.ProcessEnv} [env]    - Environment variables.
  */
-
-const VALID_TARGET_PATTERN = /^[a-z0-9]$|^[a-z0-9][a-z0-9-]{0,61}[a-z0-9]$/i;
 
 /**
  * Normalizes a possibly repeated string option.
@@ -131,6 +132,7 @@ function getEnvConfig(env) {
   const username = firstNonEmptyString(env.VARVIS_USER);
   const password = firstNonEmptyString(env.VARVIS_PASSWORD);
   const target = firstNonEmptyString(env.VARVIS_TARGET);
+  const apiUrl = firstNonEmptyString(env.VARVIS_API_URL);
 
   if (username) {
     envConfig.username = username;
@@ -140,6 +142,9 @@ function getEnvConfig(env) {
   }
   if (target) {
     envConfig.target = target;
+  }
+  if (apiUrl) {
+    envConfig.apiUrl = apiUrl;
   }
 
   return envConfig;
@@ -208,17 +213,17 @@ function mergeConfig({ argv = {}, config = {}, env = {} } = {}) {
     config.target,
   );
 
+  const configuredApiUrl = firstNonEmptyString(
+    /** @type {string|string[]|null|undefined} */ (
+      getExplicitOption(argv, 'apiUrl')
+    ),
+    envConfig.apiUrl,
+    config.apiUrl,
+  );
+  const apiUrl = resolveVarvisUrl(target, configuredApiUrl);
+
   if (!username) {
     throw new ConfigurationError('Missing required argument --username');
-  }
-  if (!target) {
-    throw new ConfigurationError('Missing required argument --target');
-  }
-
-  if (!VALID_TARGET_PATTERN.test(target)) {
-    throw new ConfigurationError(
-      `Invalid --target "${target}": must be a valid alphanumeric subdomain without special characters, slashes, or fragments.`,
-    );
   }
 
   const normalizedDestination = normalizeOptionalString(
@@ -379,6 +384,7 @@ function mergeConfig({ argv = {}, config = {}, env = {} } = {}) {
     list: mergeBoolean(argv, config, 'list', false),
     loglevel,
     version: mergeBoolean(argv, config, 'version', false),
+    apiUrl,
   };
 
   if (configPath) {

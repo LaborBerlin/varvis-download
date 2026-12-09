@@ -123,7 +123,11 @@ async function main() {
   });
 
   try {
-    const authService = new AuthService(activeLogger, agent);
+    const authService = new AuthService(
+      activeLogger,
+      agent,
+      finalConfig.apiUrl,
+    );
 
     // Non-resume mode validates/creates the destination before authenticating,
     // so an unusable --destination fails fast without a network round-trip.
@@ -164,10 +168,7 @@ async function main() {
     }
 
     const password = await resolvePassword(finalConfig);
-    await authService.login(
-      { username: finalConfig.username, password },
-      finalConfig.target,
-    );
+    await authService.login({ username: finalConfig.username, password });
 
     if (finalConfig.resumeArchivedDownloads) {
       activeLogger.info('Starting in archive resumption mode.');
@@ -175,7 +176,7 @@ async function main() {
       await resumeArchivedDownloads(
         finalConfig.restorationFile,
         finalConfig.destination,
-        finalConfig.target,
+        finalConfig.apiUrl,
         authService.token,
         agent,
         activeLogger,

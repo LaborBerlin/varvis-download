@@ -19,7 +19,6 @@ if (fs.existsSync(envTestPath)) {
 }
 
 const TEMP_DOWNLOAD_DIR = path.resolve(__dirname, 'temp_downloads');
-const TARGET_SERVER = 'playground';
 const ANALYSIS_ID = '30';
 // Pattern to identify URL lines in output (filters out log messages)
 const URL_LINE_PATTERN = /^https?:\/\//;
@@ -36,6 +35,11 @@ describe('E2E Integration Tests against Varvis Playground', () => {
         'Playground credentials not found in environment variables. Please set VARVIS_PLAYGROUND_USER and VARVIS_PLAYGROUND_PASS.',
       );
     }
+    process.env.VARVIS_API_URL =
+      process.env.VARVIS_PLAYGROUND_URL || 'https://preview-hg38.varvisdev.com';
+    process.env.VARVIS_USER = process.env.VARVIS_PLAYGROUND_USER;
+    process.env.VARVIS_PASSWORD = process.env.VARVIS_PLAYGROUND_PASS;
+
     // Create temp directory for downloads
     if (fs.existsSync(TEMP_DOWNLOAD_DIR)) {
       fs.rmSync(TEMP_DOWNLOAD_DIR, { recursive: true, force: true });
@@ -53,9 +57,6 @@ describe('E2E Integration Tests against Varvis Playground', () => {
   test('should download VCF and its index file successfully', async () => {
     // Arrange
     const args = [
-      `--target ${TARGET_SERVER}`,
-      `--username ${process.env.VARVIS_PLAYGROUND_USER}`,
-      `--password ${process.env.VARVIS_PLAYGROUND_PASS}`,
       `--analysisIds ${ANALYSIS_ID}`,
       '--filetypes vcf.gz,vcf.gz.tbi',
       `--destination ${TEMP_DOWNLOAD_DIR}`,
@@ -103,9 +104,6 @@ describe('E2E Integration Tests against Varvis Playground', () => {
     // Arrange
     const urlFilePath = path.join(TEMP_DOWNLOAD_DIR, 'urls.txt');
     const args = [
-      `--target ${TARGET_SERVER}`,
-      `--username ${process.env.VARVIS_PLAYGROUND_USER}`,
-      `--password ${process.env.VARVIS_PLAYGROUND_PASS}`,
       `--analysisIds ${ANALYSIS_ID}`,
       '--filetypes vcf.gz,vcf.gz.tbi',
       '--list-urls', // The new flag
@@ -170,9 +168,6 @@ describe('E2E Integration Tests against Varvis Playground', () => {
   test('should download full VCF files and verify content structure', async () => {
     // Arrange - Download complete VCF files for baseline
     const args = [
-      `--target ${TARGET_SERVER}`,
-      `--username ${process.env.VARVIS_PLAYGROUND_USER}`,
-      `--password ${process.env.VARVIS_PLAYGROUND_PASS}`,
       `--analysisIds ${ANALYSIS_ID}`,
       '--filetypes vcf.gz,vcf.gz.tbi',
       `--destination ${TEMP_DOWNLOAD_DIR}`,
@@ -246,9 +241,6 @@ describe('E2E Integration Tests against Varvis Playground', () => {
 
     // Arrange
     const args = [
-      `--target ${TARGET_SERVER}`,
-      `--username ${process.env.VARVIS_PLAYGROUND_USER}`,
-      `--password ${process.env.VARVIS_PLAYGROUND_PASS}`,
       `--analysisIds ${ANALYSIS_ID}`,
       '--filetypes vcf.gz,vcf.gz.tbi',
       `--destination ${TEMP_DOWNLOAD_DIR}`,
@@ -342,9 +334,6 @@ describe('E2E Integration Tests against Varvis Playground', () => {
 
     // Arrange - Test multiple regions
     const args = [
-      `--target ${TARGET_SERVER}`,
-      `--username ${process.env.VARVIS_PLAYGROUND_USER}`,
-      `--password ${process.env.VARVIS_PLAYGROUND_PASS}`,
       `--analysisIds ${ANALYSIS_ID}`,
       '--filetypes vcf.gz,vcf.gz.tbi',
       `--destination ${TEMP_DOWNLOAD_DIR}`,

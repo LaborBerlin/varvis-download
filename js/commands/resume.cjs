@@ -19,7 +19,7 @@ const { handleVcfFile } = require('../download/vcfHandler.cjs');
  * using the restored context options. On success, the entry is removed; otherwise, it is kept for later resumption.
  * @param   {string}                            restorationFile - The path/name of the awaiting-restoration JSON file.
  * @param   {string}                            destination     - The destination folder for downloads.
- * @param   {string}                            target          - The Varvis API target.
+ * @param   {string}                            apiUrl          - The Varvis API base URL.
  * @param   {string}                            token           - The CSRF token for authentication.
  * @param   {import('../types').HttpDispatcher} agent           - The HTTP agent instance.
  * @param   {import('winston').Logger}          logger          - The logger instance.
@@ -29,7 +29,7 @@ const { handleVcfFile } = require('../download/vcfHandler.cjs');
 async function resumeArchivedDownloads(
   restorationFile,
   destination,
-  target,
+  apiUrl,
   token,
   agent,
   logger,
@@ -73,7 +73,7 @@ async function resumeArchivedDownloads(
       const fileDict = await getDownloadLinks(
         entry.analysisId,
         effectiveFiletypes, // Use restored filetypes filter
-        target,
+        apiUrl,
         token,
         agent,
         logger,
@@ -203,7 +203,7 @@ async function resumeArchivedDownloads(
                 unmapped: includeUnmapped,
               },
               regions,
-              target,
+              apiUrl,
               tempBedPath,
             },
             deps,
@@ -227,7 +227,7 @@ async function resumeArchivedDownloads(
               unmapped: false,
             },
             regions,
-            target,
+            apiUrl,
           },
           deps,
         );

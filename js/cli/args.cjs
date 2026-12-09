@@ -44,6 +44,10 @@ function buildParser(argv) {
       describe: 'Target for the Varvis API',
       type: 'string',
     })
+    .option('apiUrl', {
+      describe: 'Varvis API base URL (mutually exclusive with --target)',
+      type: 'string',
+    })
     .option('analysisIds', {
       alias: 'a',
       describe: 'Analysis IDs to download files for (comma-separated)',
