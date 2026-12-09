@@ -2,7 +2,7 @@
 
 # Default target
 .DEFAULT_GOAL := help
-export NODE_OPTIONS := --use-system-ca
+export NODE_OPTIONS += --use-system-ca
 
 # Colors for terminal output
 BLUE := \033[36m
@@ -81,13 +81,13 @@ docs-build: ## Build documentation site
 # Security
 audit: ## Check for vulnerabilities (production dependencies only)
 	@echo "$(BLUE)Running npm audit (production)...$(RESET)"
-	@npm audit --omit=dev --audit-level=moderate || true
+	@npm audit --omit=dev --audit-level=moderate
 	@echo ""
 	@echo "$(YELLOW)Note: Run 'make audit-all' to include dev dependencies$(RESET)"
 
 audit-all: ## Check for vulnerabilities (all dependencies)
 	@echo "$(BLUE)Running npm audit (all dependencies)...$(RESET)"
-	@npm audit --audit-level=moderate || true
+	@npm audit --audit-level=moderate
 
 audit-fix: ## Automatically fix vulnerabilities
 	@echo "$(BLUE)Fixing vulnerabilities...$(RESET)"
