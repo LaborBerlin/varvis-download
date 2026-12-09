@@ -13,8 +13,8 @@ triggerRestoreArchivedFile
       | `file` | `Object` |
       The file object from the API response (should include fileName).
       |
-      | `target` | `string` |
-      The target for the Varvis API.
+      | `apiUrl` | `string` |
+      The Varvis API base URL.
       |
       | `token` | `string` |
       The CSRF token for authentication.
@@ -31,8 +31,13 @@ triggerRestoreArchivedFile
       | `options` | `Object` |
       Options object for restoration context.
       |
+      | `persistState` | `boolean` |
+      Whether to write the entry to the state file immediately. Defaults to true.
+      |
 
-    ### Returns **Type:** `Promise.&lt;void&gt;`
+    ### Returns **Type:** `Promise.&lt;RestorationEntry|null&gt;`
+
+      - The restoration entry on success, or null if the request fails.
 
 ---
 

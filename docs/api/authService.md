@@ -1,50 +1,16 @@
 # API Reference
 
-##
+## AuthService
 
-getCsrfToken
+Handles authentication with the Varvis API.
 
-    Fetches the CSRF token required for login.
+`new AuthService(logger, agent, apiUrl)` takes a Winston logger, an HTTP dispatcher, and the resolved Varvis API base URL.
 
-    ### Parameters | Name | Type | Description | |------|------|-------------|
-      | `target` | `string` |
-      The target for the Varvis API.
-      |
+### `getCsrfToken()`
 
-    ### Returns **Type:** `Promise.&lt;string&gt;`
+Fetches the CSRF token required for login and returns a `Promise<string>`.
 
-      - The CSRF token.
+### `login(user)`
 
----
-
-##
-
-login
-
-    Logs in to the Varvis API and retrieves the CSRF token.
-
-    ### Parameters | Name | Type | Description | |------|------|-------------|
-      | `user` | `Object` |
-      The user credentials.
-      |
-      | `user.username` | `string` |
-      The username.
-      |
-      | `user.password` | `string` |
-      The password.
-      |
-      | `target` | `string` |
-      The target for the Varvis API.
-      |
-
-    ### Returns **Type:** `Promise.&lt;Object&gt;`
-
-      - The login response containing the CSRF token.
-
----
-
-## Class:
-
-AuthService
-
-    AuthService class handles authentication with the Varvis API.
+Logs in with `user.username` and `user.password`. Returns a promise that resolves to `{ csrfToken }` and stores the token
+on the instance as `authService.token`.

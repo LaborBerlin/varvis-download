@@ -30,8 +30,8 @@ fetchAnalysisIds
     Fetches analysis IDs based on sample IDs or LIMS IDs.
 
     ### Parameters | Name | Type | Description | |------|------|-------------|
-      | `target` | `string` |
-      The target for the Varvis API.
+      | `apiUrl` | `string` |
+      The Varvis API base URL.
       |
       | `token` | `string` |
       The CSRF token for authentication.
@@ -50,6 +50,9 @@ fetchAnalysisIds
       |
       | `logger` | `Object` |
       The logger instance.
+      |
+      | `latest` | `boolean` |
+      Keep only the newest analysis per personLimsId when true. Defaults to false.
       |
 
     ### Returns **Type:** `Promise.&lt;Array.&lt;string&gt;&gt;`
@@ -71,8 +74,8 @@ getDownloadLinks
       | `filter` | `Array.&lt;string&gt;` |
       An optional array of file types to filter by.
       |
-      | `target` | `string` |
-      The Varvis API target.
+      | `apiUrl` | `string` |
+      The Varvis API base URL.
       |
       | `token` | `string` |
       The CSRF token for authentication.
@@ -114,8 +117,8 @@ listAvailableFiles
       | `analysisId` | `string` |
       The analysis ID to list files for.
       |
-      | `target` | `string` |
-      The target for the Varvis API.
+      | `apiUrl` | `string` |
+      The Varvis API base URL.
       |
       | `token` | `string` |
       The CSRF token for authentication.

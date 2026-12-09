@@ -74,6 +74,7 @@ function makeConfig(overrides = {}) {
     restoreArchived: 'ask',
     sampleIds: [],
     target: 'demo',
+    apiUrl: 'https://demo.varvis.com',
     unmapped: false,
     urlFile: null,
     ...overrides,
@@ -166,7 +167,7 @@ describe('commands/download dispatch wiring', () => {
         fileName: 'sample.bam',
         finalConfig,
         regions: ['chr1:1-2'],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
         tempBedPath: '/tmp/regions.bed',
       },
       deps,
@@ -190,7 +191,7 @@ describe('commands/download dispatch wiring', () => {
         fileName: 'sample.vcf.gz',
         finalConfig,
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -216,7 +217,7 @@ describe('commands/download dispatch wiring', () => {
     );
 
     expect(fetchAnalysisIds).toHaveBeenCalledWith(
-      'demo',
+      'https://demo.varvis.com',
       'tok',
       deps.agent,
       ['S1'],

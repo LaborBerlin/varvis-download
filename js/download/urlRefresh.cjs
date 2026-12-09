@@ -10,7 +10,7 @@ const {
  *
  * @param   {import('../types').FileDict}       fileDict - File dictionary.
  * @param   {string}                            fileName - File name to resolve.
- * @param   {string}                            target   - Varvis target.
+ * @param   {string}                            apiUrl   - Varvis API base URL.
  * @param   {string}                            token    - CSRF token.
  * @param   {import('../types').HttpDispatcher} agent    - HTTP dispatcher.
  * @param   {import('winston').Logger}          logger   - Logger instance.
@@ -19,7 +19,7 @@ const {
 async function getValidDownloadUrl(
   fileDict,
   fileName,
-  target,
+  apiUrl,
   token,
   agent,
   logger,
@@ -52,7 +52,7 @@ async function getValidDownloadUrl(
 
   const freshFileDict = await refreshDownloadUrls(
     analysisId,
-    target,
+    apiUrl,
     token,
     agent,
     logger,

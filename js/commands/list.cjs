@@ -9,14 +9,14 @@ const { fetchAnalysisIds, listAvailableFiles } = require('../fetchUtils.cjs');
  */
 async function runListCommand({ finalConfig }, deps) {
   const { agent, authService, logger } = deps;
-  const { analysisIds, filters, latest, limsIds, sampleIds, target } =
+  const { analysisIds, filters, latest, limsIds, sampleIds, apiUrl } =
     finalConfig;
 
   const ids =
     analysisIds.length > 0
       ? analysisIds
       : await fetchAnalysisIds(
-          target,
+          apiUrl,
           authService.token,
           agent,
           sampleIds,
@@ -30,7 +30,7 @@ async function runListCommand({ finalConfig }, deps) {
   for (const analysisId of ids) {
     await listAvailableFiles(
       analysisId,
-      target,
+      apiUrl,
       authService.token,
       agent,
       logger,

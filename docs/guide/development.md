@@ -25,8 +25,10 @@ npm test -- --coverage       # Run unit tests with coverage report
 npm run test:integration     # Run live integration tests
 ```
 
-Live integration tests use the varvis® Playground target and depend on external service availability. Unit tests and
-local CI checks do not require Playground credentials.
+For live integration tests, set `VARVIS_PLAYGROUND_URL` to the Playground base URL and provide a dedicated API user
+through `VARVIS_PLAYGROUND_USER` and `VARVIS_PLAYGROUND_PASS`. Set these variables in the environment or in `.env.test`
+at the repository root. GitHub Actions uses the repository variable `VARVIS_PLAYGROUND_URL` and the two credential
+secrets. The unit tests and `npm run check` run without those settings.
 
 ## Code Quality
 
@@ -85,8 +87,8 @@ git pull --ff-only origin main
 make release
 ```
 
-`make release` creates a release on github using the `gh`cli. First a new tag is created and pushed, subsequently
-the release gets created, including the current changelog as body and the source code archives as assets.
+`make release` pushes the version tag and uses `gh` to create the GitHub release with the matching section of
+`CHANGELOG.md` as its release notes. GitHub provides the source ZIP and tarball automatically.
 
 ## Contributing
 

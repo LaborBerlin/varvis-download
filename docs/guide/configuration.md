@@ -63,7 +63,7 @@ Use a custom configuration file location:
 
 ## Environment Variables
 
-The tool reads exactly three environment variables. Everything else
+The tool reads the following environment variables. Everything else
 (destination, logging, proxy, filetypes, …) is set via CLI flags or the
 configuration file.
 
@@ -71,12 +71,14 @@ configuration file.
 export VARVIS_USER="your_username"      # credential: username
 export VARVIS_PASSWORD="your_password"  # credential: password
 export VARVIS_TARGET="mytarget"         # default target instance
+# Alternatively, unset VARVIS_TARGET and set a complete base URL:
+# export VARVIS_API_URL="https://mytarget.varvis.com"
 ```
 
 ### Environment File (.env)
 
 A `.env` file in the working directory is loaded automatically (via `dotenv`),
-which is handy for local development. Only the three variables above are read
+which is handy for local development. The variables above are also read
 from it:
 
 ```bash
@@ -99,6 +101,7 @@ Never commit `.env` files containing credentials to version control. Add `.env` 
 | `username`                | string  | -                           | Dedicated API user         |
 | `password`                | string  | -                           | Varvis API password        |
 | `target`                  | string  | -                           | API target instance        |
+| `apiUrl`                  | string  | -                           | Explicit API base URL      |
 | `analysisIds`             | array   | []                          | Analysis IDs to download   |
 | `sampleIds`               | array   | []                          | Sample IDs for filtering   |
 | `limsIds`                 | array   | []                          | LIMS IDs for filtering     |
@@ -154,6 +157,28 @@ Never commit `.env` files containing credentials to version control. Add `.env` 
 ```
 
 ## Target Configuration
+
+Set exactly one of `target` or `apiUrl`. A target expands to
+`https://<target>.varvis.com`. For preview instances or other hosts, supply the
+complete base URL via `--apiUrl`, `VARVIS_API_URL`, or the `apiUrl` config key.
+HTTP and HTTPS URLs are accepted, optionally with a port or deployment path
+prefix, but without credentials, query parameters, or fragments. Trailing
+slashes are removed. Do not append `/api`: authentication and API paths are
+added by the tool.
+
+Each setting resolves in the order CLI > environment > config file. If both
+settings remain after merging, the tool reports an error, even when they come
+from different sources. Remove an existing `target` setting (including
+`VARVIS_TARGET`) before switching to `apiUrl`.
+
+```bash
+node varvis-download.cjs --apiUrl https://mytarget.varvis.com \
+  --analysisIds 47 --list --loglevel debug
+```
+
+This lists files without downloading data or requesting a restore. The API
+account must be authorized for the selected instance. For resumed runs, use the
+same endpoint again.
 
 ### Supported Targets
 
@@ -363,7 +388,7 @@ Example log entry:
 1. **Missing required fields**
 
    ```
-   Error: Missing required argument --target
+   Error: Missing required argument --target or --apiUrl
    ```
 
 2. **Invalid file types**

@@ -39,7 +39,7 @@ async function confirmRestore(file, rl, _logger) {
 
 /**
  * Fetches analysis IDs based on sample IDs or LIMS IDs.
- * @param   {string}                           target    - The target for the Varvis API.
+ * @param   {string}                           apiUrl    - URL for the Varvis API.
  * @param   {string}                           token     - The CSRF token for authentication.
  * @param   {import('./types').HttpDispatcher} agent     - The HTTP agent instance.
  * @param   {string[]}                         sampleIds - The sample IDs to filter analyses.
@@ -50,7 +50,7 @@ async function confirmRestore(file, rl, _logger) {
  * @returns {Promise<string[]>}                          - An array of analysis IDs.
  */
 async function fetchAnalysisIds(
-  target,
+  apiUrl,
   token,
   agent,
   sampleIds,
@@ -62,7 +62,7 @@ async function fetchAnalysisIds(
   try {
     logger.debug('Fetching all analysis IDs');
     const response = await fetchWithRetry(
-      `https://${target}.varvis.com/api/analyses`,
+      `${apiUrl}/api/analyses`,
       {
         method: 'GET',
         headers: { 'x-csrf-token': token },
@@ -129,7 +129,7 @@ async function fetchAnalysisIds(
  * Fetches the download links for specified file types from the Varvis API for a given analysis ID.
  * @param   {string}                                             analysisId              - The analysis ID to get download links for.
  * @param   {string[]|null}                                      filter                  - An optional array of file types to filter by.
- * @param   {string}                                             target                  - The Varvis API target.
+ * @param   {string}                                             apiUrl                  - URL for the Varvis API.
  * @param   {string}                                             token                   - The CSRF token for authentication.
  * @param   {import('./types').HttpDispatcher}                   agent                   - The HTTP agent instance.
  * @param   {import('winston').Logger}                           logger                  - The logger instance.
@@ -148,7 +148,7 @@ async function fetchAnalysisIds(
 async function getDownloadLinks(
   analysisId,
   filter,
-  target,
+  apiUrl,
   token,
   agent,
   logger,
@@ -160,7 +160,7 @@ async function getDownloadLinks(
   try {
     logger.debug(`Fetching download links for analysis ID: ${analysisId}`);
     const response = await fetchWithRetry(
-      `https://${target}.varvis.com/api/analysis/${analysisId}/get-file-download-links`,
+      `${apiUrl}/api/analysis/${analysisId}/get-file-download-links`,
       {
         method: 'GET',
         headers: { 'x-csrf-token': token },
@@ -260,7 +260,7 @@ async function getDownloadLinks(
       const restoreResult = await triggerRestoreArchivedFile(
         analysisId,
         filesToRestore[0],
-        target,
+        apiUrl,
         token,
         agent,
         logger,
@@ -322,20 +322,20 @@ async function getDownloadLinks(
 /**
  * Lists available files for the specified analysis IDs without triggering any restoration logic.
  * @param   {string}                           analysisId - The analysis ID to list files for.
- * @param   {string}                           target     - The target for the Varvis API.
+ * @param   {string}                           apiUrl     - URL for the Varvis API.
  * @param   {string}                           token      - The CSRF token for authentication.
  * @param   {import('./types').HttpDispatcher} agent      - The HTTP agent instance.
  * @param   {import('winston').Logger}         logger     - The logger instance.
  * @returns {Promise<void>}
  */
-async function listAvailableFiles(analysisId, target, token, agent, logger) {
+async function listAvailableFiles(analysisId, apiUrl, token, agent, logger) {
   try {
     logger.info(`Listing available files for analysis ID: ${analysisId}`);
     // Pass "none" as the restoreArchived parameter to skip any restoration logic.
     const fileDict = await getDownloadLinks(
       analysisId,
       null,
-      target,
+      apiUrl,
       token,
       agent,
       logger,
@@ -349,6 +349,7 @@ async function listAvailableFiles(analysisId, target, token, agent, logger) {
     logger.error(
       `Failed to list available files for analysis ID ${analysisId}: ${getErrorMessage(error)}`,
     );
+    throw error;
   }
 }
 
@@ -392,17 +393,17 @@ function generateReport(reportfile, logger) {
  * without the archive restoration logic. Used when existing URLs are expiring.
  *
  * @param   {string}                              analysisId - The analysis ID to fetch URLs for.
- * @param   {string}                              target     - The target for the Varvis API.
+ * @param   {string}                              apiUrl     - The Varvis API base URL.
  * @param   {string}                              token      - The CSRF token for authentication.
  * @param   {import('./types').HttpDispatcher}    agent      - The HTTP agent instance.
  * @param   {import('winston').Logger}            logger     - The logger instance.
  * @returns {Promise<import('./types').FileDict>}            - An object mapping filenames to their download info.
  */
-async function refreshDownloadUrls(analysisId, target, token, agent, logger) {
+async function refreshDownloadUrls(analysisId, apiUrl, token, agent, logger) {
   try {
     logger.debug(`Refreshing download URLs for analysis ID: ${analysisId}`);
     const response = await fetchWithRetry(
-      `https://${target}.varvis.com/api/analysis/${analysisId}/get-file-download-links`,
+      `${apiUrl}/api/analysis/${analysisId}/get-file-download-links`,
       {
         method: 'GET',
         headers: { 'x-csrf-token': token },

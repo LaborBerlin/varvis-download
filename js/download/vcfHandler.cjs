@@ -17,7 +17,7 @@ const { isUrlExpiringSoon } = require('../urlUtils.cjs');
  * @property {string} fileName - VCF file name.
  * @property {Pick<import('../types').FinalConfig, 'destination'|'overwrite'|'unmapped'>} finalConfig - Final CLI config (only the fields this handler reads; callers may pass the full config).
  * @property {string[]} regions - Genomic regions.
- * @property {string} target - Varvis target.
+ * @property {string} apiUrl - Varvis API base URL.
  */
 
 /**
@@ -29,7 +29,7 @@ const { isUrlExpiringSoon } = require('../urlUtils.cjs');
  *                                                operation that this handler catches failed.
  */
 async function handleVcfFile(args, deps) {
-  const { fileDict, fileName, finalConfig, regions, target } = args;
+  const { fileDict, fileName, finalConfig, regions, apiUrl } = args;
   const { agent, authService, logger, metrics, rl } = deps;
   const { destination, overwrite, unmapped } = finalConfig;
 
@@ -45,7 +45,7 @@ async function handleVcfFile(args, deps) {
   const downloadLink = await getValidDownloadUrl(
     fileDict,
     fileName,
-    target,
+    apiUrl,
     authService.token,
     agent,
     logger,
@@ -57,7 +57,7 @@ async function handleVcfFile(args, deps) {
     indexFileUrl = await getValidDownloadUrl(
       fileDict,
       indexFileName,
-      target,
+      apiUrl,
       authService.token,
       agent,
       logger,

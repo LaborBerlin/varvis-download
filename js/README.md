@@ -4,9 +4,11 @@ This folder contains modularized JavaScript files used by the Varvis Download CL
 
 ## Files
 
-### authService.js
+### authService.cjs
 
 Handles authentication with the Varvis API.
+Construct it with `new AuthService(logger, agent, apiUrl)`.
+The CLI accepts either `--target` (an instance short name) or `--apiUrl` (a full base URL) and passes the resolved URL to this constructor.
 
 #### Functions:
 
@@ -14,13 +16,12 @@ Handles authentication with the Varvis API.
   - Fetches the CSRF token required for login.
   - Returns: `Promise<string>`
 
-- **login(user, target)**
+- **login(user)**
   - Logs in to the Varvis API and retrieves the CSRF token.
   - Parameters:
     - `user`: Object containing the username and password.
       - `username`: Varvis API username; must be a dedicated API user (see Authentication guide).
       - `password`: The Varvis API password.
-    - `target`: The Varvis API target.
   - Returns: `Promise<Object>`
 
 ### configUtils.js
@@ -60,33 +61,35 @@ Contains functions for making HTTP requests and fetching data from the Varvis AP
     - `logger`: Logger instance for logging.
   - Returns: `Promise<Response>`
 
-- **fetchAnalysisIds(target, token, agent, sampleIds, limsIds, logger)**
+- **fetchAnalysisIds(apiUrl, token, agent, sampleIds, limsIds, filters, logger, latest)**
   - Fetches analysis IDs based on sample IDs or LIMS IDs.
   - Parameters:
-    - `target`: The Varvis API target.
+    - `apiUrl`: The Varvis API base URL.
     - `token`: The CSRF token.
     - `agent`: The HTTP agent.
     - `sampleIds`: Array of sample IDs to filter analyses.
     - `limsIds`: Array of LIMS IDs to filter analyses.
+    - `filters`: Additional analysis filters.
     - `logger`: Logger instance for logging.
+    - `latest`: Whether to keep only the newest analysis per `personLimsId`.
   - Returns: `Promise<string[]>`
 
-- **getDownloadLinks(analysisId, filter, target, token, agent, logger)**
+- **getDownloadLinks(analysisId, filter, apiUrl, token, agent, logger)**
   - Fetches the download links for specified file types from the Varvis API for a given analysis ID.
   - Parameters:
     - `analysisId`: The analysis ID to get download links for.
     - `filter`: An optional array of file types to filter by.
-    - `target`: The Varvis API target.
+    - `apiUrl`: The Varvis API base URL.
     - `token`: The CSRF token.
     - `agent`: The HTTP agent.
     - `logger`: Logger instance for logging.
   - Returns: `Promise<Object>`
 
-- **listAvailableFiles(analysisId, target, token, agent, logger)**
+- **listAvailableFiles(analysisId, apiUrl, token, agent, logger)**
   - Lists available files for the specified analysis IDs.
   - Parameters:
     - `analysisId`: The analysis ID to list files for.
-    - `target`: The Varvis API target.
+    - `apiUrl`: The Varvis API base URL.
     - `token`: The CSRF token.
     - `agent`: The HTTP agent.
     - `logger`: Logger instance for logging.
@@ -143,9 +146,13 @@ const logger = require('./js/logger')(argv);
 logger.info('This is an info message');
 
 // Example of using AuthService for authentication
-const authService = new AuthService(logger, agent);
+const AuthService = require('./js/authService.cjs');
+const { resolveVarvisUrl } = require('./js/varvisUrl.cjs');
+const apiUrl = resolveVarvisUrl('playground', undefined);
+// For an explicit URL, use resolveVarvisUrl(undefined, 'https://preview.example.org').
+const authService = new AuthService(logger, agent, apiUrl);
 authService
-  .login({ username, password }, target)
+  .login({ username, password })
   .then(() => {
     logger.info('Login successful');
   })

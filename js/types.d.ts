@@ -95,10 +95,11 @@ export interface LoggerConfig {
 }
 
 export interface FinalConfig {
+  apiUrl: string;
   username: string;
   password?: string;
   passwordStdin: boolean;
-  target: string;
+  target?: string;
   analysisIds: string[];
   sampleIds: string[];
   limsIds: string[];
@@ -142,7 +143,7 @@ export interface CommandDeps {
   agent: HttpDispatcher;
   authService: {
     token: string;
-    login?: (creds: Credentials, target: string) => Promise<LoginResult>;
+    login?: (creds: Credentials) => Promise<LoginResult>;
   };
   rl: import('node:readline').Interface | null;
   metrics: Metrics;

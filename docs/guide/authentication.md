@@ -52,7 +52,9 @@ Then run commands without credential arguments:
 ./varvis-download.cjs -t mytarget -a 12345
 ```
 
-The tool reads exactly three environment variables — `VARVIS_USER`, `VARVIS_PASSWORD`, and `VARVIS_TARGET`. No other names are recognized.
+Set credentials with `VARVIS_USER` and `VARVIS_PASSWORD`. To configure the endpoint through the environment, set
+`VARVIS_TARGET` for an instance short name or `VARVIS_API_URL` for a complete base URL. See
+[Target Configuration](./configuration.md#target-configuration) for how the endpoint settings are merged.
 
 ### Credential Precedence
 
@@ -60,7 +62,8 @@ For each credential, the first source that provides a value wins:
 
 **CLI flag → environment variable → configuration file.**
 
-An explicit `--username` / `--password` / `--target` therefore overrides the environment, which in turn overrides the config file. (Before v0.32.0 the environment overrode explicit flags; the order above is the current behavior.)
+An explicit `--username` or `--password` overrides the corresponding environment variable. Before v0.32.0, the
+environment took precedence over explicit flags.
 
 ### Session Management
 
@@ -261,9 +264,7 @@ Session tokens are:
 ### Different Targets
 
 To work with several Varvis instances, keep each instance's credentials in your
-own shell variables and pass them explicitly with `-u`/`-p`. (These are ordinary
-shell variables you choose — only `VARVIS_USER`/`VARVIS_PASSWORD`/`VARVIS_TARGET`
-are read automatically by the tool.)
+own shell variables and pass them explicitly with `-u`/`-p`.
 
 ```bash
 # Your own variables, one set per instance
@@ -429,17 +430,16 @@ Error: Session token expired
 Enable detailed authentication logging:
 
 ```bash
-./varvis-download.cjs -t mytarget -a 12345 --loglevel debug 2>&1 | grep -i auth
+./varvis-download.cjs -t mytarget -a 12345 --loglevel debug 2>&1 | grep -Ei 'csrf|login|logging in'
 ```
 
 Example debug output:
 
 ```
-[DEBUG] AuthService: Fetching CSRF token from https://mytarget.varvis.com
-[DEBUG] AuthService: CSRF token received: csrf_abc123
-[DEBUG] AuthService: Submitting login request for user: your_username
-[DEBUG] AuthService: Login successful, session token received
-[DEBUG] AuthService: Authentication complete
+[debug]: Fetching CSRF token from https://mytarget.varvis.com/authenticate
+[debug]: Received CSRF token.
+[debug]: Logging in to https://mytarget.varvis.com/login with username: your_username
+[info]: Login successful
 ```
 
 ### Test Authentication

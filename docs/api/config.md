@@ -23,6 +23,10 @@ Configuration files use JSON format with the following schema:
       "type": "string",
       "description": "Varvis instance short name (e.g. \"laborberlin\"), expanded to the instance host"
     },
+    "apiUrl": {
+      "type": "string",
+      "description": "Explicit HTTP(S) API base URL, mutually exclusive with target"
+    },
     "analysisIds": {
       "type": "array",
       "items": { "type": "string" },
@@ -147,18 +151,14 @@ Configuration files use JSON format with the following schema:
 
 ## Environment Variables
 
-The tool reads exactly **three** environment variables — only these. Every other
-setting comes from a CLI flag or the configuration file; there are no
-`VARVIS_PROXY*`, `VARVIS_DESTINATION`, `VARVIS_LOG_*`, or similar variables.
-
 | Variable          | Configuration Key | Description             |
 | ----------------- | ----------------- | ----------------------- |
 | `VARVIS_USER`     | `username`        | API user's username     |
 | `VARVIS_PASSWORD` | `password`        | API password            |
 | `VARVIS_TARGET`   | `target`          | Default target instance |
+| `VARVIS_API_URL`  | `apiUrl`          | Explicit API base URL   |
 
-A `.env` file in the working directory is loaded automatically (via `dotenv`);
-only the three variables above are read from it.
+The tool also loads these variables from a `.env` file in the working directory.
 
 ## Configuration Examples
 
@@ -212,7 +212,7 @@ The tool validates configuration files and environment variables on startup:
 
 ### Required Fields
 
-- `target` - Must be a valid API target
+- Exactly one of `target` or `apiUrl` after merging CLI, environment, and config values
 - At least one of: `analysisIds`, `sampleIds`, `limsIds` (unless using `resumeArchivedDownloads`)
 
 ### Field Validation
@@ -227,7 +227,7 @@ The tool validates configuration files and environment variables on startup:
 
 ```bash
 # Missing required field
-Error: Missing required argument --target
+Error: Missing required argument --target or --apiUrl
 
 # Invalid file type
 Error: Unsupported file type: invalid_type

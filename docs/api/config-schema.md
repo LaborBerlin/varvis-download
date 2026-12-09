@@ -17,6 +17,7 @@ By default, the tool looks for a configuration file named `.config.json` in the 
 | `username`        | `string`  | No       | -                           | Varvis API username; must be a dedicated API user (see Authentication guide)   |
 | `password`        | `string`  | No       | -                           | Varvis API password                                                            |
 | `target`          | `string`  | No       | -                           | Target for the Varvis API (instance short name, e.g. `laborberlin`)            |
+| `apiUrl`          | `string`  | No       | -                           | Explicit API base URL; mutually exclusive with `target`                        |
 | `destination`     | `string`  | No       | `.`                         | Destination folder for downloaded files                                        |
 | `proxy`           | `string`  | No       | -                           | Proxy URL for HTTP requests                                                    |
 | `proxyUsername`   | `string`  | No       | -                           | Username for proxy authentication                                              |
@@ -87,7 +88,7 @@ The `filetypes` property accepts a comma-separated list of file extensions. Comm
 
 ## Target Specification
 
-The `target` property is the Varvis instance short name (for example `laborberlin` or `mytarget`), which the tool expands to the instance host — not a full URL.
+Set exactly one of `target` or `apiUrl` after merging CLI, environment, and config values. The `target` property is the instance short name (for example `laborberlin`), expanded to `https://<target>.varvis.com`. Alternatively, `apiUrl` accepts a complete HTTP(S) base URL, optionally with a port or path prefix, without credentials, query parameters, or fragments. Trailing slashes are removed. The tool appends authentication and API paths itself.
 
 ## Logging Levels
 

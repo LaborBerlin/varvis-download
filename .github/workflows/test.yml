@@ -123,6 +123,8 @@ jobs:
     name: End-to-End Integration Tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      VARVIS_PLAYGROUND_URL: ${{ vars.VARVIS_PLAYGROUND_URL }}
 
     # Only run on push to main or pull requests to main
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.base_ref == 'main'
@@ -182,9 +184,13 @@ jobs:
             echo "available=false" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
+          if [ -z "${VARVIS_PLAYGROUND_URL}" ]; then
+            echo "::error::Set the VARVIS_PLAYGROUND_URL repository variable to the Playground HTTPS base URL."
+            exit 1
+          fi
           set +e
           node varvis-download.cjs \
-            --target playground \
+            --apiUrl "${VARVIS_PLAYGROUND_URL}" \
             --username "${VARVIS_PLAYGROUND_USER}" \
             --password "${VARVIS_PLAYGROUND_PASS}" \
             --analysisIds 30 \
