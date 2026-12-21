@@ -49,13 +49,13 @@
     "date-fns": "^4.4.0",
     "dotenv": "^18.0.10",
     "fs-extra": "^11.4.1",
-    "http-cookie-agent": "^8.0.0",
+    "http-cookie-agent": "^9.0.0",
     "mute-stream": "^4.0.0",
     "progress": "^2.0.3",
-    "tough-cookie": "^6.1.0",
-    "undici": "^8.12.4",
+    "tough-cookie": "^6.1.1",
+    "undici": "^8.14.1",
     "winston": "^3.19.0",
-    "yargs": "^18.2.0"
+    "yargs": "^18.2.1"
   },
   "bin": {
     "varvis-download": "./varvis-download.cjs"
