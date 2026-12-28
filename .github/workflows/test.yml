@@ -193,7 +193,7 @@ jobs:
             --apiUrl "${VARVIS_PLAYGROUND_URL}" \
             --username "${VARVIS_PLAYGROUND_USER}" \
             --password "${VARVIS_PLAYGROUND_PASS}" \
-            --analysisIds 30 \
+            --analysisIds 48 \
             --filetypes vcf.gz,vcf.gz.tbi \
             --list-urls \
             --restoreArchived no > playground-probe.log 2>&1
