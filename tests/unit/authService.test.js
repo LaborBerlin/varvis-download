@@ -23,9 +23,13 @@ describe('AuthService', () => {
 
   test('throws when the initial authentication response has no CSRF token', async () => {
     fetch.mockResolvedValue(responseWithToken(null));
-    const authService = new AuthService(mockLogger, mockAgent);
+    const authService = new AuthService(
+      mockLogger,
+      mockAgent,
+      'https://demo.varvis.com',
+    );
 
-    await expect(authService.getCsrfToken('demo')).rejects.toThrow(
+    await expect(authService.getCsrfToken()).rejects.toThrow(
       'CSRF token missing from authentication response',
     );
   });
@@ -35,13 +39,17 @@ describe('AuthService', () => {
       .mockResolvedValueOnce(responseWithToken('initial-token'))
       .mockResolvedValueOnce({ status: 200, redirected: false })
       .mockResolvedValueOnce(responseWithToken(null));
-    const authService = new AuthService(mockLogger, mockAgent);
+    const authService = new AuthService(
+      mockLogger,
+      mockAgent,
+      'https://demo.varvis.com',
+    );
 
     await expect(
-      authService.login(
-        { username: 'varvis-user', password: 'varvis-password' },
-        'demo',
-      ),
+      authService.login({
+        username: 'varvis-user',
+        password: 'varvis-password',
+      }),
     ).rejects.toThrow(
       'CSRF token missing from post-login authentication response',
     );
@@ -49,10 +57,17 @@ describe('AuthService', () => {
 
   test('attaches request deadline timeout signal to getCsrfToken (#152)', async () => {
     fetch.mockResolvedValueOnce(responseWithToken('sample-csrf-token'));
-    const authService = new AuthService(mockLogger, mockAgent);
+    const authService = new AuthService(
+      mockLogger,
+      mockAgent,
+      'https://demo.varvis.com',
+    );
 
-    const token = await authService.getCsrfToken('demo');
+    const token = await authService.getCsrfToken();
     expect(token).toBe('sample-csrf-token');
+    expect(mockLogger.debug.mock.calls.flat().join(' ')).not.toContain(
+      'sample-csrf-token',
+    );
     expect(fetch).toHaveBeenCalledWith(
       'https://demo.varvis.com/authenticate',
       expect.objectContaining({
@@ -66,12 +81,16 @@ describe('AuthService', () => {
       .mockResolvedValueOnce(responseWithToken('initial-token'))
       .mockResolvedValueOnce({ status: 200, redirected: false })
       .mockResolvedValueOnce(responseWithToken('final-token'));
-    const authService = new AuthService(mockLogger, mockAgent);
-
-    const result = await authService.login(
-      { username: 'varvis-user', password: 'varvis-password' },
-      'demo',
+    const authService = new AuthService(
+      mockLogger,
+      mockAgent,
+      'https://demo.varvis.com',
     );
+
+    const result = await authService.login({
+      username: 'varvis-user',
+      password: 'varvis-password',
+    });
 
     expect(result).toEqual({ csrfToken: 'final-token' });
     expect(fetch).toHaveBeenCalledTimes(3);

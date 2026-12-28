@@ -37,7 +37,7 @@ async function runDownloadCommand({ finalConfig, regions, tempBedPath }, deps) {
     restorationFile,
     restoreArchived,
     sampleIds,
-    target,
+    apiUrl,
     urlFile,
   } = finalConfig;
 
@@ -73,7 +73,7 @@ async function runDownloadCommand({ finalConfig, regions, tempBedPath }, deps) {
       analysisIds.length > 0
         ? analysisIds
         : await fetchAnalysisIds(
-            target,
+            apiUrl,
             authService.token,
             agent,
             sampleIds,
@@ -102,7 +102,7 @@ async function runDownloadCommand({ finalConfig, regions, tempBedPath }, deps) {
       const fileDict = await getDownloadLinks(
         analysisId,
         filetypes,
-        target,
+        apiUrl,
         authService.token,
         agent,
         logger,
@@ -132,12 +132,12 @@ async function runDownloadCommand({ finalConfig, regions, tempBedPath }, deps) {
         let result = null;
         if (fileName.endsWith('.bam')) {
           result = await handleBamFile(
-            { fileDict, fileName, finalConfig, regions, target, tempBedPath },
+            { fileDict, fileName, finalConfig, regions, apiUrl, tempBedPath },
             deps,
           );
         } else if (fileName.endsWith('.vcf.gz')) {
           result = await handleVcfFile(
-            { fileDict, fileName, finalConfig, regions, target },
+            { fileDict, fileName, finalConfig, regions, apiUrl },
             deps,
           );
         }

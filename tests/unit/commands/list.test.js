@@ -34,6 +34,7 @@ describe('commands/list.runListCommand', () => {
           limsIds: [],
           sampleIds: [],
           target: 'demo',
+          apiUrl: 'https://demo.varvis.com',
         },
       },
       deps,
@@ -53,13 +54,14 @@ describe('commands/list.runListCommand', () => {
           limsIds: [],
           sampleIds: ['S1'],
           target: 'demo',
+          apiUrl: 'https://demo.varvis.com',
         },
       },
       deps,
     );
 
     expect(fetchAnalysisIds).toHaveBeenCalledWith(
-      'demo',
+      'https://demo.varvis.com',
       'tok',
       deps.agent,
       ['S1'],

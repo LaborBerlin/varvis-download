@@ -3,12 +3,15 @@ varvis-download.cjs <command> [args]
 Options:
   -c, --config                          Path to the configuration file
                                               [string] [default: ".config.json"]
-  -u, --username                        Varvis API username             [string]
+  -u, --username                        Varvis API username (dedicated API user)
+                                                                        [string]
   -p, --password                        Varvis API password             [string]
       --password-stdin                  Read the Varvis API password from the
                                         first line of stdin
                                                       [boolean] [default: false]
   -t, --target                          Target for the Varvis API       [string]
+      --apiUrl                          Varvis API base URL (mutually exclusive
+                                        with --target)                  [string]
   -a, --analysisIds                     Analysis IDs to download files for
                                         (comma-separated)                [array]
   -s, --sampleIds                       Sample IDs to filter analyses

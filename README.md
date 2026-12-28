@@ -20,6 +20,12 @@ downloading BAM, BAI, and VCF files from the varvis® API. It supports authentic
 proxy configuration, archived file restoration, genomic range downloads, and reporting for bioinformatics workflow
 automation.
 
+## API user required
+
+From varvis 2.12.0 on, API access is only possible with a **dedicated API user** (an account with _Api User_ = _Yes_ in
+the varvis user management); personal accounts are refused. Configure that user via `--username`/`VARVIS_USER`/the
+`username` config key. See [Authentication](https://laborberlin.github.io/varvis-download/guide/authentication).
+
 ## Non-interactive / CI usage
 
 For scripted or automated runs (CI pipelines, cron jobs, containers), avoid the interactive password prompt and archive-restoration prompt:

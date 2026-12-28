@@ -59,7 +59,7 @@ After linking, you can use `varvis-download` from anywhere on your system.
 The most secure way to provide credentials is through environment variables:
 
 ```bash
-export VARVIS_USER="your_username"
+export VARVIS_USER="your_api_username"
 export VARVIS_PASSWORD="your_password"
 ```
 

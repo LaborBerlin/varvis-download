@@ -12,6 +12,29 @@ Varvis Download CLI supports multiple authentication methods to suit different u
 4. **Configuration Files**
 5. **Command Line Arguments** (Least secure)
 
+## Dedicated API User Required
+
+From varvis 2.12.0 on, the varvis API only accepts **dedicated API users**: user
+accounts with _Api User_ set to _Yes_ in the varvis user management. Personal
+accounts are refused. Ask your varvis administrator for an API user and use its
+credentials wherever this guide mentions a username and password
+(`--username`/`-u`, `VARVIS_USER`, or the `username` config key, plus the
+matching password). A refused personal account may show up as a failed login
+or as an HTTP error on the first `/api/` request.
+
+API users already work on earlier varvis versions, so you can switch before
+upgrading. The endpoints this tool calls, checked with a dedicated API user on
+varvis 2.11.3 (the restore route was only confirmed as reachable; no restore was
+triggered):
+
+| Endpoint                                         | Kind                         | Used for                          |
+| ------------------------------------------------ | ---------------------------- | --------------------------------- |
+| `HEAD /authenticate`, `POST /login`              | login (not under `/api/`)    | session and CSRF token            |
+| `GET /api/analyses`                              | public API                   | resolving sample/LIMS IDs, filter |
+| `GET /api/analysis/{id}/get-file-download-links` | public API                   | file list and download links      |
+| `POST /archive/analysis/restore`                 | internal (not under `/api/`) | restoring archived BAM files      |
+| download links returned by the API               | pre-signed storage URLs      | file downloads                    |
+
 ## Environment Variables (Recommended)
 
 ### Primary Method
@@ -19,7 +42,7 @@ Varvis Download CLI supports multiple authentication methods to suit different u
 Set credentials as environment variables for maximum security:
 
 ```bash
-export VARVIS_USER="your_username"
+export VARVIS_USER="your_api_username"
 export VARVIS_PASSWORD="your_password"
 ```
 
@@ -29,7 +52,9 @@ Then run commands without credential arguments:
 ./varvis-download.cjs -t mytarget -a 12345
 ```
 
-The tool reads exactly three environment variables — `VARVIS_USER`, `VARVIS_PASSWORD`, and `VARVIS_TARGET`. No other names are recognized.
+Set credentials with `VARVIS_USER` and `VARVIS_PASSWORD`. To configure the endpoint through the environment, set
+`VARVIS_TARGET` for an instance short name or `VARVIS_API_URL` for a complete base URL. See
+[Target Configuration](./configuration.md#target-configuration) for how the endpoint settings are merged.
 
 ### Credential Precedence
 
@@ -37,7 +62,8 @@ For each credential, the first source that provides a value wins:
 
 **CLI flag → environment variable → configuration file.**
 
-An explicit `--username` / `--password` / `--target` therefore overrides the environment, which in turn overrides the config file. (Before v0.32.0 the environment overrode explicit flags; the order above is the current behavior.)
+An explicit `--username` or `--password` overrides the corresponding environment variable. Before v0.32.0, the
+environment took precedence over explicit flags.
 
 ### Session Management
 
@@ -46,7 +72,7 @@ For long-running sessions, set credentials once:
 ```bash
 #!/bin/bash
 # setup_session.sh
-export VARVIS_USER="your_username"
+export VARVIS_USER="your_api_username"
 export VARVIS_PASSWORD="your_password"
 export VARVIS_TARGET="mytarget"
 
@@ -238,9 +264,7 @@ Session tokens are:
 ### Different Targets
 
 To work with several Varvis instances, keep each instance's credentials in your
-own shell variables and pass them explicitly with `-u`/`-p`. (These are ordinary
-shell variables you choose — only `VARVIS_USER`/`VARVIS_PASSWORD`/`VARVIS_TARGET`
-are read automatically by the tool.)
+own shell variables and pass them explicitly with `-u`/`-p`.
 
 ```bash
 # Your own variables, one set per instance
@@ -372,6 +396,8 @@ Error: Authentication failed - invalid username or password
 - Verify username spelling
 - Check password accuracy
 - Confirm account status
+- On varvis 2.12.0 or later, confirm the account is a dedicated API user
+  (see [Dedicated API User Required](#dedicated-api-user-required))
 - Test with interactive prompt
 
 **Network/Proxy Issues:**
@@ -404,17 +430,16 @@ Error: Session token expired
 Enable detailed authentication logging:
 
 ```bash
-./varvis-download.cjs -t mytarget -a 12345 --loglevel debug 2>&1 | grep -i auth
+./varvis-download.cjs -t mytarget -a 12345 --loglevel debug 2>&1 | grep -Ei 'csrf|login|logging in'
 ```
 
 Example debug output:
 
 ```
-[DEBUG] AuthService: Fetching CSRF token from https://mytarget.varvis.com
-[DEBUG] AuthService: CSRF token received: csrf_abc123
-[DEBUG] AuthService: Submitting login request for user: your_username
-[DEBUG] AuthService: Login successful, session token received
-[DEBUG] AuthService: Authentication complete
+[debug]: Fetching CSRF token from https://mytarget.varvis.com/authenticate
+[debug]: Received CSRF token.
+[debug]: Logging in to https://mytarget.varvis.com/login with username: your_username
+[info]: Login successful
 ```
 
 ### Test Authentication

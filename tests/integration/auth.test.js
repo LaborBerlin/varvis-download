@@ -1,4 +1,5 @@
 const AuthService = require('../../js/authService');
+const apiUrl = 'https://test.varvis.com';
 
 // Mock undici fetch
 jest.mock('undici', () => ({
@@ -25,7 +26,7 @@ describe('AuthService Integration Tests', () => {
     mockAgent = {};
 
     // Create AuthService instance
-    authService = new AuthService(mockLogger, mockAgent);
+    authService = new AuthService(mockLogger, mockAgent, apiUrl);
 
     // Clear all mocks
     jest.clearAllMocks();
@@ -39,7 +40,6 @@ describe('AuthService Integration Tests', () => {
   describe('getCsrfToken', () => {
     test('should fetch CSRF token successfully', async () => {
       const expectedToken = 'test-csrf-token-123';
-      const target = 'test';
 
       // Mock the fetch response
       fetch.mockResolvedValue({
@@ -48,40 +48,33 @@ describe('AuthService Integration Tests', () => {
         },
       });
 
-      const token = await authService.getCsrfToken(target);
+      const token = await authService.getCsrfToken();
 
       expect(token).toBe(expectedToken);
       expect(fetch).toHaveBeenCalledWith(
-        `https://${target}.varvis.com/authenticate`,
+        `${apiUrl}/authenticate`,
         expect.objectContaining({
           method: 'HEAD',
           dispatcher: mockAgent,
         }),
       );
       expect(mockLogger.debug).toHaveBeenCalledWith(
-        `Fetching CSRF token from https://${target}.varvis.com/authenticate`,
+        `Fetching CSRF token from ${apiUrl}/authenticate`,
       );
-      expect(mockLogger.debug).toHaveBeenCalledWith(
-        `Received CSRF token: ${expectedToken}`,
-      );
+      expect(mockLogger.debug).toHaveBeenCalledWith('Received CSRF token.');
     });
 
     test('should handle errors when fetching CSRF token', async () => {
-      const target = 'test';
-
       // Mock a failed request
       fetch.mockRejectedValue(new Error('Network error'));
 
-      await expect(authService.getCsrfToken(target)).rejects.toThrow(
-        'Network error',
-      );
+      await expect(authService.getCsrfToken()).rejects.toThrow('Network error');
       expect(mockLogger.error).toHaveBeenCalled();
     });
   });
 
   describe('login', () => {
     test('should login successfully and retrieve CSRF token', async () => {
-      const target = 'test';
       const user = {
         username: 'testuser',
         password: 'testpass',
@@ -101,7 +94,7 @@ describe('AuthService Integration Tests', () => {
           headers: { get: jest.fn().mockReturnValue(finalToken) },
         });
 
-      const result = await authService.login(user, target);
+      const result = await authService.login(user);
 
       expect(result.csrfToken).toBe(finalToken);
       expect(authService.token).toBe(finalToken);
@@ -110,7 +103,6 @@ describe('AuthService Integration Tests', () => {
     });
 
     test('should handle login failure', async () => {
-      const target = 'test';
       const user = {
         username: 'testuser',
         password: 'wrongpass',
@@ -126,14 +118,11 @@ describe('AuthService Integration Tests', () => {
           status: 401,
         });
 
-      await expect(authService.login(user, target)).rejects.toThrow(
-        'Login failed',
-      );
+      await expect(authService.login(user)).rejects.toThrow('Login failed');
       expect(mockLogger.error).toHaveBeenCalled();
     });
 
     test('should handle network errors during login', async () => {
-      const target = 'test';
       const user = {
         username: 'testuser',
         password: 'testpass',
@@ -142,21 +131,19 @@ describe('AuthService Integration Tests', () => {
       // Mock initial CSRF token request that fails
       fetch.mockRejectedValue(new Error('Connection refused'));
 
-      await expect(authService.login(user, target)).rejects.toThrow(
+      await expect(authService.login(user)).rejects.toThrow(
         'Connection refused',
       );
       expect(mockLogger.error).toHaveBeenCalled();
     });
 
     test('should handle missing CSRF token in response', async () => {
-      const target = 'test';
-
       // Mock request without token header
       fetch.mockResolvedValue({
         headers: { get: jest.fn().mockReturnValue(null) },
       });
 
-      await expect(authService.getCsrfToken(target)).rejects.toThrow(
+      await expect(authService.getCsrfToken()).rejects.toThrow(
         'CSRF token missing from authentication response',
       );
     });
@@ -164,7 +151,6 @@ describe('AuthService Integration Tests', () => {
 
   describe('Full authentication flow', () => {
     test('should complete full authentication workflow', async () => {
-      const target = 'prod';
       const user = {
         username: 'realuser',
         password: 'realpass',
@@ -183,7 +169,7 @@ describe('AuthService Integration Tests', () => {
           headers: { get: jest.fn().mockReturnValue(tokens[1]) },
         });
 
-      const result = await authService.login(user, target);
+      const result = await authService.login(user);
 
       expect(result.csrfToken).toBe(tokens[1]);
       expect(authService.token).toBe(tokens[1]);

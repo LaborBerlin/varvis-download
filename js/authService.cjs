@@ -21,38 +21,34 @@ class AuthService {
    * Creates an instance of AuthService.
    * @param {import('winston').Logger}         logger - The logger instance.
    * @param {import('./types').HttpDispatcher} agent  - The HTTP agent instance.
+   * @param {string}                           apiUrl - The configured Varvis API base URL.
    */
-  constructor(logger, agent) {
+  constructor(logger, agent, apiUrl) {
     this.logger = logger;
     this.agent = agent;
     this.token = '';
+    this.apiUrl = apiUrl;
   }
 
   /**
    * Fetches the CSRF token required for login.
-   * @param   {string}          target - The target for the Varvis API.
-   * @returns {Promise<string>}        - The CSRF token.
+   * @returns {Promise<string>} - The CSRF token.
    */
-  async getCsrfToken(target) {
+  async getCsrfToken() {
     try {
-      this.logger.debug(
-        `Fetching CSRF token from https://${target}.varvis.com/authenticate`,
-      );
+      this.logger.debug(`Fetching CSRF token from ${this.apiUrl}/authenticate`);
       // fetch initial csrf token with deadline
-      const response = await fetch(
-        `https://${target}.varvis.com/authenticate`,
-        {
-          method: 'HEAD',
-          headers: { ...DEFAULT_HEADERS },
-          dispatcher: this.agent,
-          signal: AbortSignal.timeout(DEFAULT_AUTH_TIMEOUT_MS),
-        },
-      );
+      const response = await fetch(`${this.apiUrl}/authenticate`, {
+        method: 'HEAD',
+        headers: { ...DEFAULT_HEADERS },
+        dispatcher: this.agent,
+        signal: AbortSignal.timeout(DEFAULT_AUTH_TIMEOUT_MS),
+      });
       const csrfToken = response.headers.get('x-csrf-token');
       if (!csrfToken) {
         throw new Error('CSRF token missing from authentication response');
       }
-      this.logger.debug(`Received CSRF token: ${csrfToken}`);
+      this.logger.debug('Received CSRF token.');
       return csrfToken;
     } catch (error) {
       this.logger.error('Error fetching initial CSRF token:', error);
@@ -62,13 +58,12 @@ class AuthService {
 
   /**
    * Logs in to the Varvis API and retrieves the CSRF token.
-   * @param   {import('./types').Credentials}          user   - The user credentials.
-   * @param   {string}                                 target - The target for the Varvis API.
-   * @returns {Promise<import('./types').LoginResult>}        - The login response containing the CSRF token.
+   * @param   {import('./types').Credentials}          user - The user credentials.
+   * @returns {Promise<import('./types').LoginResult>}      - The login response containing the CSRF token.
    */
-  async login(user, target) {
+  async login(user) {
     try {
-      const csrfToken1 = await this.getCsrfToken(target);
+      const csrfToken1 = await this.getCsrfToken();
 
       const params = new URLSearchParams();
       params.append('_csrf', csrfToken1);
@@ -76,10 +71,10 @@ class AuthService {
       params.append('password', user.password);
 
       this.logger.debug(
-        `Logging in to https://${target}.varvis.com/login with username: ${user.username}`,
+        `Logging in to ${this.apiUrl}/login with username: ${user.username}`,
       );
       // post credentials with request deadline
-      const loginResponse = await fetch(`https://${target}.varvis.com/login`, {
+      const loginResponse = await fetch(`${this.apiUrl}/login`, {
         method: 'POST',
         headers: {
           ...DEFAULT_HEADERS,
@@ -98,15 +93,12 @@ class AuthService {
       }
 
       // retrieve post-login csrf token with deadline
-      const csrfToken2Response = await fetch(
-        `https://${target}.varvis.com/authenticate`,
-        {
-          method: 'HEAD',
-          headers: { ...DEFAULT_HEADERS },
-          dispatcher: this.agent,
-          signal: AbortSignal.timeout(DEFAULT_AUTH_TIMEOUT_MS),
-        },
-      );
+      const csrfToken2Response = await fetch(`${this.apiUrl}/authenticate`, {
+        method: 'HEAD',
+        headers: { ...DEFAULT_HEADERS },
+        dispatcher: this.agent,
+        signal: AbortSignal.timeout(DEFAULT_AUTH_TIMEOUT_MS),
+      });
 
       const csrfToken2 = csrfToken2Response.headers.get('x-csrf-token');
       if (!csrfToken2) {

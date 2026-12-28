@@ -456,13 +456,15 @@ describe('fetchUtils (new)', () => {
       const mockError = new Error('API error');
       fetchWithRetry.mockRejectedValue(mockError);
 
-      await listAvailableFiles(
-        'AN001',
-        mockTarget,
-        mockToken,
-        mockAgent,
-        mockLogger,
-      );
+      await expect(
+        listAvailableFiles(
+          'AN001',
+          mockTarget,
+          mockToken,
+          mockAgent,
+          mockLogger,
+        ),
+      ).rejects.toBe(mockError);
 
       expect(mockLogger.error).toHaveBeenCalledWith(
         'Failed to list available files for analysis ID AN001: API error',

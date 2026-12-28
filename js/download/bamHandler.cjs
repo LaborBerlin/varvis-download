@@ -18,7 +18,7 @@ const { isUrlExpiringSoon } = require('../urlUtils.cjs');
  * @property {string} fileName - BAM file name.
  * @property {Pick<import('../types').FinalConfig, 'destination'|'overwrite'|'unmapped'>} finalConfig - Final CLI config (only the fields this handler reads; callers may pass the full config).
  * @property {string[]} regions - Genomic regions.
- * @property {string} target - Varvis target.
+ * @property {string} apiUrl - Varvis API base URL.
  * @property {string} [tempBedPath] - Temporary BED path.
  */
 
@@ -31,7 +31,7 @@ const { isUrlExpiringSoon } = require('../urlUtils.cjs');
  *                                                operation that this handler catches failed.
  */
 async function handleBamFile(args, deps) {
-  const { fileDict, fileName, finalConfig, regions, target, tempBedPath } =
+  const { fileDict, fileName, finalConfig, regions, apiUrl, tempBedPath } =
     args;
   const { agent, authService, logger, metrics, rl } = deps;
   const { destination, overwrite, unmapped } = finalConfig;
@@ -41,7 +41,7 @@ async function handleBamFile(args, deps) {
   const downloadLink = await getValidDownloadUrl(
     fileDict,
     fileName,
-    target,
+    apiUrl,
     authService.token,
     agent,
     logger,
@@ -57,7 +57,7 @@ async function handleBamFile(args, deps) {
     indexFileUrl = await getValidDownloadUrl(
       fileDict,
       indexFileName,
-      target,
+      apiUrl,
       authService.token,
       agent,
       logger,

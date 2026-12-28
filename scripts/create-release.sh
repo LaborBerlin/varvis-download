@@ -72,20 +72,9 @@ if [[ -z "${changelog_section//[[:space:]]/}" ]]; then
   exit 1
 fi
 
-assets=()
-for format in zip tar.gz; do
-  archive_file="$dest/Source code.$format"
-  git archive \
-    --format="$format" \
-    --prefix="varvis-download-$release_tag/" \
-    --output="$archive_file" \
-    "$release_tag"
-  assets+=("$archive_file")
-done
-
+# Source Code archives are added automatically by Github
 printf '%s\n' "$changelog_section" |
   gh release create "$release_tag" \
     --verify-tag \
     --title "$release_tag" \
-    --notes-file - \
-    "${assets[@]}"
+    --notes-file -

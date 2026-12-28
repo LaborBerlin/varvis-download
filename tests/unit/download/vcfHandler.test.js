@@ -69,7 +69,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
         fileName: 'sample.vcf.gz',
         finalConfig: { destination: '/tmp', overwrite: false },
         regions: ['chr1:1-10', 'chr2:5-15'],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -87,7 +87,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
         fileName: 'sample.vcf.gz',
         finalConfig: { destination: '/tmp', overwrite: true },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -115,7 +115,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
         fileName: 'sample.vcf.gz',
         finalConfig: { destination: '/tmp', overwrite: false },
         regions: ['chr1:1-10'],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -137,7 +137,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
           unmapped: true,
         },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -156,7 +156,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
         fileName: 'sample.vcf.gz',
         finalConfig: { destination: '/tmp', overwrite: true },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -172,7 +172,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
         fileName: 'sample.vcf.gz',
         finalConfig: { destination: '/tmp', overwrite: true },
         regions: [],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );
@@ -190,7 +190,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
           fileName: 'sample.vcf.gz',
           finalConfig: { destination: '/tmp', overwrite: true },
           regions: [],
-          target: 'demo',
+          apiUrl: 'https://demo.varvis.com',
         },
         deps,
       ),
@@ -205,7 +205,7 @@ describe('download/vcfHandler.handleVcfFile', () => {
         fileName: 'sample.vcf.gz',
         finalConfig: { destination: '/tmp', overwrite: false },
         regions: ['chr1:1-10', 'chr2:5-15'],
-        target: 'demo',
+        apiUrl: 'https://demo.varvis.com',
       },
       deps,
     );

@@ -5,7 +5,7 @@ const { getErrorMessage } = require('./errorUtils.cjs');
  * Triggers restoration for an archived analysis file using the internal restore endpoint.
  * @param   {string}                                           analysisId                                    - The analysis ID of the archived file.
  * @param   {import('./types').AnalysisFile}                   file                                          - The file object from the API response (should include fileName).
- * @param   {string}                                           target                                        - The target for the Varvis API.
+ * @param   {string}                                           apiUrl                                        - The URL for the Varvis API.
  * @param   {string}                                           token                                         - The CSRF token for authentication.
  * @param   {import('./types').HttpDispatcher}                 agent                                         - The HTTP agent instance.
  * @param   {import('winston').Logger}                         logger                                        - The logger instance.
@@ -17,7 +17,7 @@ const { getErrorMessage } = require('./errorUtils.cjs');
 async function triggerRestoreArchivedFile(
   analysisId,
   file,
-  target,
+  apiUrl,
   token,
   agent,
   logger,
@@ -37,7 +37,7 @@ async function triggerRestoreArchivedFile(
     const { fetchWithRetry } = require('./apiClient.cjs');
 
     const response = await fetchWithRetry(
-      `https://${target}.varvis.com/archive/analysis/restore`,
+      `${apiUrl}/archive/analysis/restore`,
       {
         method: 'POST',
         headers: {

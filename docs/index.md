@@ -46,7 +46,7 @@ features:
 
 ```bash
 # Set credentials (recommended)
-export VARVIS_USER="your_username"
+export VARVIS_USER="your_api_username"
 export VARVIS_PASSWORD="your_password"
 
 # Download BAM files for specific analyses
